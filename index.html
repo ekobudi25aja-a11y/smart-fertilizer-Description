@@ -1,519 +1,275 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b3a">
 <title>SMART FERTILIZER</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
+:root{--green:#176b3a;--pale:#edf5ef;--bg:#f3f6f3;--ink:#1e2a22;--muted:#65756a;--blue:#dceeff;--red:#ffe8e8;--yellow:#fff3d8}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f5f2;color:#26352b}
-header{background:#176b3a;color:white;padding:18px}
-header h2{margin:0}
-header small{opacity:.8}
-.container{max-width:1100px;margin:auto;padding:14px}
-nav{display:flex;gap:8px;overflow-x:auto;background:white;padding:10px;border-radius:10px}
-nav button{white-space:nowrap;background:#edf3ee;color:#245a37}
-nav button.active{background:#176b3a;color:white}
-button{border:0;border-radius:7px;padding:10px;cursor:pointer;font-weight:bold}
-.panel{background:white;border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #0001}
-.hidden{display:none!important}
-h3{color:#176b3a;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{background:#f0f6f1;padding:14px;border-radius:9px}
-.stat small{color:#65766a}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-label{display:block;font-size:13px;font-weight:bold;margin-top:10px}
-input,select,textarea{width:100%;padding:11px;margin-top:5px;border:1px solid #ccd7ce;border-radius:7px;font-size:14px}
-textarea{min-height:65px}
-.primary{background:#176b3a;color:white;margin-top:14px}
-.secondary{background:#e7f2e9;color:#176b3a}
-.danger{background:#ffe5e5;color:#b21e1e}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.calendar-head button{background:#eaf2eb;color:#176b3a}
-.month-title{font-weight:bold;text-align:center}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:15px}
-.weekday{text-align:center;font-size:11px;font-weight:bold;color:#68776b;padding:7px 0}
-.day{min-height:57px;background:#f1f3f1;border-radius:7px;padding:5px 2px;text-align:center;border:2px solid transparent;cursor:pointer}
-.day.empty{background:transparent;cursor:default}
-.day .num{font-size:13px;font-weight:bold}
-.day .dot{font-size:10px;display:block;margin-top:5px}
-.day.selected{border-color:#176b3a}
-.day.today{outline:2px solid #176b3a}
-.day.future{background:#dcecff;color:#215d9a}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:white;padding:18px 16px}
+header h1{font-size:24px;margin:0 0 6px}
+header p{margin:0;opacity:.88}
+main{max-width:1000px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;overflow-x:auto;background:white;padding:10px;border-radius:12px;margin-bottom:14px}
+nav button{white-space:nowrap;border:0;border-radius:9px;padding:12px 14px;background:#edf3ee;color:var(--green);font-weight:bold}
+nav button.active,.primary{background:var(--green);color:white}
+.panel{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0000000a}
+h2{font-size:21px;color:var(--green);margin:0 0 16px}
+h3{margin:10px 0;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{background:#f0f6f1;padding:15px;border-radius:12px}
+.stats small{color:var(--muted)}
+.stats strong{display:block;font-size:28px;margin-top:8px}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7ce;border-radius:8px;font:inherit;background:white}
+textarea{min-height:70px}
+button{cursor:pointer;font:inherit}
+.action{border:0;border-radius:8px;padding:11px 14px;margin:8px 6px 0 0;font-weight:bold}
+.secondary{background:#e7f2e9;color:var(--green)}
+.danger{background:#ffe8e8;color:#a32121}
+.list{display:grid;gap:10px}
+.item{padding:13px;border-radius:10px;background:#f2f7f3;border-left:5px solid var(--green)}
+.item h3{margin:0 0 7px;color:#203328}
+.item p{margin:5px 0}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;background:var(--blue);color:#245b86;margin-top:5px}
+.tag.done{background:#e8e8e8;color:#555}
+.tag.late{background:var(--red);color:#a32121}
+.tag.today{background:#d9f3df;color:#176b3a}
+.muted{color:var(--muted)}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday{text-align:center;font-size:12px;font-weight:bold;color:var(--muted);padding:5px 0}
+.day{min-height:58px;border-radius:8px;background:#f4f7f4;padding:5px;text-align:center;border:1px solid #e4ebe5}
+.day.empty{background:transparent;border:0}
+.day strong{display:block}
+.day small{display:block;font-size:10px;margin-top:4px}
+.day.future{background:var(--blue);color:#245b86}
 .day.due{background:#d9f3df;color:#176b3a}
-.day.late{background:#ffe0e0;color:#bd2222}
-.day.done{background:#e8e8e8;color:#666}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:11px}
+.day.late{background:var(--red);color:#a32121}
+.day.done{background:#e8e8e8;color:#555}
+.day.today{outline:2px solid var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:12px 0}
 .legend span{display:flex;align-items:center;gap:5px}
-.square{width:10px;height:10px;border-radius:3px}
-.event{border-left:4px solid #176b3a;background:#f4f8f4;padding:12px;margin-top:10px;border-radius:6px}
-.event.late-event{border-color:#d52c2c}
-.event.future-event{border-color:#2873bf}
-.event.done-event{border-color:#999;opacity:.8}
-.event h4{margin:0 0 8px}
-.event p{font-size:13px;margin:5px 0}
-.badge{font-size:11px;padding:5px 8px;border-radius:20px;display:inline-block}
-.badge.green{background:#d9f3df;color:#176b3a}
-.badge.red{background:#ffe0e0;color:#bd2222}
-.badge.blue{background:#dcecff;color:#215d9a}
-.badge.gray{background:#e8e8e8;color:#555}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
-th{background:#edf5ee;color:#176b3a}
-footer{text-align:center;padding:20px;color:#888;font-size:11px}
-@media(max-width:600px){
- .cards{grid-template-columns:repeat(2,1fr)}
- .grid{grid-template-columns:1fr}
- .day{min-height:49px}
- .container{padding:9px}
-}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.empty-note{padding:16px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:#8a958d;font-size:12px;padding:20px}
+.hidden{display:none!important}
+@media(min-width:700px){.grid.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-
 <header>
-<h2>🌱 SMART FERTILIZER</h2>
-<small>Sistem Manajemen Pemupukan Sayuran</small>
+  <h1>🌱 SMART FERTILIZER</h1>
+  <p>Sistem Manajemen Pemupukan Sayuran</p>
 </header>
-
-<div class="container">
-
-<nav id="menu">
-<button class="active" data-page="dashboard">Dashboard</button>
-<button data-page="input">+ Input Tanaman</button>
-<button data-page="plants">Data Tanaman</button>
-<button data-page="calendar">Kalender</button>
-<button data-page="history">Riwayat</button>
+<main>
+<nav id="nav">
+  <button class="active" data-page="dashboard">Dashboard</button>
+  <button data-page="form">+ Input Tanaman</button>
+  <button data-page="plants">Data Tanaman</button>
+  <button data-page="calendar">Kalender</button>
+  <button data-page="history">Riwayat</button>
 </nav>
 
-<!-- DASHBOARD -->
 <section id="dashboard" class="panel page">
-<h3>📊 Dashboard</h3>
-<div class="cards">
-<div class="stat"><small>Total Tanaman</small><strong id="total">0</strong></div>
-<div class="stat"><small>Jadwal Hari Ini</small><strong id="todayCount">0</strong></div>
-<div class="stat"><small>Akan Datang</small><strong id="futureCount">0</strong></div>
-<div class="stat"><small>Terlambat</small><strong id="lateCount">0</strong></div>
-</div>
-
-<h3 style="margin-top:22px">🔔 Jadwal Pemupukan Terdekat</h3>
-<div id="upcoming"></div>
-
-<button class="primary" onclick="showPage('calendar')">
-Lihat Kalender Pemupukan
-</button>
+  <h2>📊 Dashboard</h2>
+  <div class="grid">
+    <div class="stats"><small>Total Tanaman</small><strong id="totalPlants">0</strong></div>
+    <div class="stats"><small>Jadwal Hari Ini</small><strong id="todayCount">0</strong></div>
+    <div class="stats"><small>Akan Datang</small><strong id="futureCount">0</strong></div>
+    <div class="stats"><small>Terlambat</small><strong id="lateCount">0</strong></div>
+  </div>
+  <h2 style="margin-top:22px">🔔 Jadwal Pemupukan Terdekat</h2>
+  <div id="upcoming" class="list"></div>
+  <button class="action primary" onclick="showPage('calendar')">Lihat Kalender Pemupukan</button>
 </section>
 
-<!-- INPUT TANAMAN -->
-<section id="input" class="panel page hidden">
-<h3>➕ Input Data Tanaman</h3>
-<form id="plantForm">
-
-<label>Jenis Sayuran</label>
-<select id="vegetable" required>
-<option value="">Pilih Sayuran</option>
-<optgroup label="Sayuran Daun">
-<option>Sawi Caisim</option><option>Sawi Putih</option>
-<option>Pakcoy</option><option>Kangkung</option>
-<option>Bayam Hijau</option><option>Bayam Merah</option>
-<option>Selada</option><option>Kale</option>
-<option>Seledri</option><option>Kubis</option>
-<option>Kembang Kol</option><option>Brokoli</option>
-</optgroup>
-<optgroup label="Sayuran Buah">
-<option>Cabai Rawit</option><option>Cabai Merah Besar</option>
-<option>Tomat</option><option>Terong</option>
-<option>Mentimun</option><option>Pare</option>
-<option>Labu Siam</option><option>Labu Kuning</option>
-<option>Oyong</option><option>Buncis</option>
-<option>Kacang Panjang</option>
-</optgroup>
-<optgroup label="Sayuran Umbi">
-<option>Wortel</option><option>Lobak</option>
-<option>Kentang</option><option>Ubi Jalar</option>
-<option>Bawang Merah</option><option>Bawang Putih</option>
-</optgroup>
-<optgroup label="Sayuran Polong">
-<option>Kacang Tanah</option><option>Kacang Kapri</option>
-<option>Kacang Polong</option><option>Edamame</option>
-</optgroup>
-</select>
-
-<label>Nama Lahan / Bedengan</label>
-<input id="land" placeholder="Contoh: Bedengan 01" required>
-
-<label>Tanggal Tanam</label>
-<input type="date" id="plantDate" required>
-
-<label>Umur Mulai Pemupukan (HST)</label>
-<input type="number" id="start" value="7" min="0" required>
-
-<label>Interval Pemupukan (Hari)</label>
-<input type="number" id="interval" value="7" min="1" required>
-
-<label>Jumlah Pemupukan</label>
-<input type="number" id="count" value="4" min="1" max="30" required>
-
-<label>Jenis Pupuk</label>
-<input id="fertilizer" placeholder="Contoh: NPK 16-16-16" required>
-
-<label>Dosis Pupuk</label>
-<input id="dose" placeholder="Contoh: 5 gram/tanaman">
-
-<label>Catatan Pemupukan</label>
-<textarea id="note" placeholder="Contoh: Pemupukan dilakukan setelah penyiraman"></textarea>
-
-<button class="primary" type="submit">💾 SIMPAN DATA</button>
-<button class="secondary" type="reset">RESET FORM</button>
-</form>
+<section id="form" class="panel page hidden">
+  <h2 id="formTitle">🌿 Input Tanaman</h2>
+  <form id="plantForm">
+    <input type="hidden" id="editId">
+    <div class="grid formgrid">
+      <div><label>Nama Tanaman</label>
+        <select id="vegetable" required>
+          <option value="">Pilih tanaman</option>
+          <option>Sawi Caisim</option><option>Bayam</option><option>Kangkung</option>
+          <option>Selada</option><option>Pakchoy</option><option>Cabai</option>
+          <option>Tomat</option><option>Terong</option><option>Timun</option><option>Lainnya</option>
+        </select></div>
+      <div><label>Nama Lahan / Kode</label><input id="land" placeholder="Contoh: Bedeng 01" required></div>
+      <div><label>Tanggal Tanam</label><input type="date" id="date" required></div>
+      <div><label>HST Pemupukan Pertama</label><input type="number" id="start" min="1" value="7" required></div>
+      <div><label>Interval Pemupukan (hari)</label><input type="number" id="interval" min="1" value="7" required></div>
+      <div><label>Jumlah Pemupukan</label><input type="number" id="count" min="1" max="30" value="4" required></div>
+      <div><label>Jenis Pupuk</label><input id="fertilizer" placeholder="Contoh: NPK"></div>
+      <div><label>Dosis</label><input id="dose" placeholder="Contoh: 2 gram/tanaman"></div>
+    </div>
+    <label>Catatan</label><textarea id="note" placeholder="Catatan tambahan..."></textarea>
+    <button class="action primary" type="submit">Simpan Tanaman</button>
+    <button class="action secondary" type="button" onclick="resetForm()">Bersihkan</button>
+  </form>
 </section>
 
-<!-- DATA TANAMAN -->
 <section id="plants" class="panel page hidden">
-<h3>🌿 Data Tanaman</h3>
-<div id="plantList"></div>
+  <h2>🌱 Data Tanaman</h2>
+  <div id="plantList" class="list"></div>
 </section>
 
-<!-- KALENDER -->
 <section id="calendar" class="panel page hidden">
-<h3>📅 Kalender Pemupukan</h3>
-
-<div class="calendar-head">
-<button onclick="changeMonth(-1)">❮</button>
-<div class="month-title" id="monthTitle"></div>
-<button onclick="changeMonth(1)">❯</button>
-</div>
-
-<div class="calendar" id="calendarGrid"></div>
-
-<div class="legend">
-<span><i class="square" style="background:#d9f3df"></i> Jadwal hari ini</span>
-<span><i class="square" style="background:#dcecff"></i> Akan datang</span>
-<span><i class="square" style="background:#ffe0e0"></i> Terlambat</span>
-<span><i class="square" style="background:#e8e8e8"></i> Selesai</span>
-</div>
-
-<div class="panel" style="box-shadow:none;background:#f6f8f6">
-<h3 id="selectedTitle">Catatan Tanggal</h3>
-<div id="dayNotes">
-Pilih tanggal kalender untuk melihat catatan pemupukan.
-</div>
-</div>
+  <h2>🗓️ Kalender Pemupukan</h2>
+  <div class="calendar-head">
+    <button class="action secondary" onclick="changeMonth(-1)">‹</button>
+    <strong id="monthTitle"></strong>
+    <button class="action secondary" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="calendar" id="calendarGrid"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:#dceeff"></i>Akan datang</span>
+    <span><i class="dot" style="background:#d9f3df"></i>Hari ini</span>
+    <span><i class="dot" style="background:#ffe8e8"></i>Terlambat</span>
+    <span><i class="dot" style="background:#e8e8e8"></i>Selesai</span>
+  </div>
+  <div id="dayDetails" class="list"></div>
 </section>
 
-<!-- RIWAYAT -->
 <section id="history" class="panel page hidden">
-<h3>📋 Riwayat Pemupukan</h3>
-<div id="historyList"></div>
+  <h2>📋 Riwayat Pemupukan</h2>
+  <div id="historyList" class="list"></div>
 </section>
-
-</div>
-
 <footer>SMART FERTILIZER © 2026</footer>
-
+</main>
 <script>
-const KEY="SMART_FERTILIZER_V2";
-let plants=JSON.parse(localStorage.getItem(KEY)||"[]");
-
-let viewDate=new Date();
-let selectedDate=toISO(new Date());
-
-const $=id=>document.getElementById(id);
-
-function toISO(d){
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+"use strict";
+const KEY = "SMART_FERTILIZER_V2";
+let plants = loadPlants();
+let viewMonth = new Date();
+const $ = id => document.getElementById(id);
+const todayISO = () => {
+  const d = new Date(); d.setHours(0,0,0,0);
+  return localDate(d);
+};
+function localDate(d){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
 }
-
-function today(){
- return toISO(new Date());
+function parseDate(s){const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d);}
+function addDays(s,n){const d=parseDate(s);d.setDate(d.getDate()+Number(n));return localDate(d);}
+function fmt(s){if(!s)return "-";return parseDate(s).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadPlants(){
+  try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[];}
+  catch(e){console.error("Data lama tidak terbaca",e);return [];}
 }
-
-function parseDate(s){
- const [y,m,d]=s.split("-").map(Number);
- return new Date(y,m-1,d);
+function save(){localStorage.setItem(KEY,JSON.stringify(plants));}
+function scheduleRows(){
+  const rows=[];
+  plants.forEach(p=>{
+    const start=Number(p.start)||7, interval=Number(p.interval)||7, count=Number(p.count)||1;
+    for(let i=0;i<count;i++){
+      const hst=start+i*interval, date=addDays(p.date,hst);
+      const doneList=Array.isArray(p.done)?p.done:[];
+      const done=doneList.includes(i)||doneList.includes(hst)||doneList.includes(String(i))||doneList.includes(String(hst));
+      rows.push({p,index:i,hst,date,done,id:String(p.id)+"_"+i});
+    }
+  });
+  return rows.sort((a,b)=>a.date.localeCompare(b.date));
 }
-
-function addDays(s,n){
- const d=parseDate(s);
- d.setDate(d.getDate()+n);
- return toISO(d);
+function status(r){
+  if(r.done)return "done";
+  if(r.date===todayISO())return "today";
+  return r.date<todayISO()?"late":"future";
 }
-
-function age(s){
- return Math.max(0,Math.floor(
-  (parseDate(today())-parseDate(s))/86400000
- ));
-}
-
-function fmt(s){
- return parseDate(s).toLocaleDateString("id-ID",{
-  day:"2-digit",month:"long",year:"numeric"
- });
-}
-
-function safe(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function save(){
- localStorage.setItem(KEY,JSON.stringify(plants));
- render();
-}
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
- $(id).classList.remove("hidden");
-
- document.querySelectorAll("#menu button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===id);
- });
-
- if(id==="calendar")renderCalendar();
- if(id==="history")renderHistory();
-}
-
-$("menu").addEventListener("click",e=>{
- const b=e.target.closest("button[data-page]");
- if(b)showPage(b.dataset.page);
-});
-
-$("plantForm").addEventListener("submit",e=>{
- e.preventDefault();
-
- const p={
-  id:Date.now().toString(),
-  vegetable:$("vegetable").value,
-  land:$("land").value.trim(),
-  date:$("plantDate").value,
-  start:Number($("start").value),
-  interval:Number($("interval").value),
-  count:Number($("count").value),
-  fertilizer:$("fertilizer").value.trim(),
-  dose:$("dose").value.trim(),
-  note:$("note").value.trim(),
-  done:[]
- };
-
- if(!p.date||p.interval<1||p.count<1){
-  alert("Periksa kembali data input.");
-  return;
- }
-
- plants.push(p);
- save();
- e.target.reset();
- $("start").value=7;
- $("interval").value=7;
- $("count").value=4;
- alert("Data tanaman berhasil disimpan!");
- showPage("plants");
-});
-
-function schedules(){
- let list=[];
-
- plants.forEach(p=>{
-  for(let i=0;i<p.count;i++){
-   const hst=p.start+i*p.interval;
-   const date=addDays(p.date,hst);
-   const done=p.done.includes(i);
-
-   let status="future";
-   if(done)status="done";
-   else if(date===today())status="today";
-   else if(date<today())status="late";
-
-   list.push({p,i,hst,date,done,status});
-  }
- });
-
- return list.sort((a,b)=>a.date.localeCompare(b.date));
-}
-
-function statusLabel(s){
- return {
-  today:"Waktunya Pemupukan",
-  future:"Akan Datang",
-  late:"Terlambat",
-  done:"Selesai"
- }[s];
-}
-
 function badge(s){
- const c={today:"green",future:"blue",late:"red",done:"gray"}[s];
- return `<span class="badge ${c}">${statusLabel(s)}</span>`;
+  const names={done:"Selesai",today:"Hari Ini",late:"Terlambat","future":"Akan Datang"};
+  return `<span class="tag ${s}">${names[s]}</span>`;
 }
-
+function showPage(page){
+  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+  $(page).classList.remove("hidden");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  renderAll();
+}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function renderDashboard(){
- const all=schedules();
-
- $("total").textContent=plants.length;
- $("todayCount").textContent=all.filter(x=>x.status==="today").length;
- $("futureCount").textContent=all.filter(x=>x.status==="future").length;
- $("lateCount").textContent=all.filter(x=>x.status==="late").length;
-
- const upcoming=all.filter(x=>!x.done).slice(0,6);
-
- $("upcoming").innerHTML=upcoming.length?
- upcoming.map(x=>`
- <div class="event ${x.status==="late"?"late-event":x.status==="future"?"future-event":""}">
- <h4>${safe(x.p.vegetable)} — ${safe(x.p.land)}</h4>
- <p>${fmt(x.date)} | Target ${x.hst} HST</p>
- <p>${safe(x.p.fertilizer)} | ${safe(x.p.dose||"-")}</p>
- ${badge(x.status)}
- </div>`).join(""):"<p>Belum ada jadwal pemupukan.</p>";
+  const rows=scheduleRows(), pending=rows.filter(r=>!r.done);
+  $("totalPlants").textContent=plants.length;
+  $("todayCount").textContent=pending.filter(r=>r.date===todayISO()).length;
+  $("futureCount").textContent=pending.filter(r=>r.date>todayISO()).length;
+  $("lateCount").textContent=pending.filter(r=>r.date<todayISO()).length;
+  const next=pending.filter(r=>r.date>=todayISO()).slice(0,5);
+  $("upcoming").innerHTML=next.length?next.map(r=>`
+    <div class="item"><h3>${safe(r.p.vegetable)} — ${safe(r.p.land)}</h3>
+    <p>${fmt(r.date)} | Target ${r.hst} HST</p><p>Pupuk: ${safe(r.p.fertilizer||"-")} ${safe(r.p.dose||"")}</p>
+    ${badge(status(r))}<br><button class="action secondary" onclick="markDone('${r.id}')">Tandai Selesai</button></div>`).join(""):`<div class="empty-note">Belum ada jadwal pemupukan.</div>`;
 }
-
 function renderPlants(){
- $("plantList").innerHTML=plants.length?
- plants.map(p=>`
- <div class="event">
- <h4>${safe(p.vegetable)}</h4>
- <p>Lahan: ${safe(p.land)}</p>
- <p>Tanggal tanam: ${fmt(p.date)}</p>
- <p>Umur sekarang: <b>${age(p.date)} HST</b></p>
- <p>Interval: ${p.interval} hari</p>
- <p>Pupuk: ${safe(p.fertilizer)} — ${safe(p.dose||"-")}</p>
- <p>Catatan: ${safe(p.note||"-")}</p>
- <button class="danger" onclick="deletePlant('${p.id}')">Hapus</button>
- </div>`).join("")
- :"<p>Belum ada tanaman. Silakan input data terlebih dahulu.</p>";
+  $("plantList").innerHTML=plants.length?plants.map(p=>`
+    <div class="item"><h3>${safe(p.vegetable)} — ${safe(p.land)}</h3>
+    <p>Tanggal tanam: ${fmt(p.date)}</p><p>Mulai: ${p.start} HST | Interval: ${p.interval} hari | Total: ${p.count} kali</p>
+    <p>Pupuk: ${safe(p.fertilizer||"-")} | Dosis: ${safe(p.dose||"-")}</p>
+    <p>${safe(p.note||"")}</p>
+    <button class="action secondary" onclick="editPlant('${String(p.id)}')">Edit</button>
+    <button class="action danger" onclick="deletePlant('${String(p.id)}')">Hapus</button></div>`).join(""):`<div class="empty-note">Belum ada data tanaman. Silakan input tanaman.</div>`;
 }
-
-function deletePlant(id){
- if(confirm("Hapus data tanaman ini beserta jadwalnya?")){
-  plants=plants.filter(p=>p.id!==id);
-  save();
- }
-}
-
-function changeMonth(n){
- viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+n,1);
- renderCalendar();
-}
-
-function renderCalendar(){
- const year=viewDate.getFullYear();
- const month=viewDate.getMonth();
- const first=new Date(year,month,1);
- const last=new Date(year,month+1,0);
- const offset=(first.getDay()+6)%7;
-
- $("monthTitle").textContent=first.toLocaleDateString("id-ID",{
-  month:"long",year:"numeric"
- });
-
- const all=schedules();
- let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"]
- .map(d=>`<div class="weekday">${d}</div>`).join("");
-
- for(let i=0;i<offset;i++){
-  html+='<div class="day empty"></div>';
- }
-
- for(let day=1;day<=last.getDate();day++){
-  const date=toISO(new Date(year,month,day));
-  const events=all.filter(x=>x.date===date);
-  let cls="";
-
-  if(events.length){
-   const pending=events.filter(x=>!x.done);
-   if(pending.some(x=>x.status==="late"))cls="late";
-   else if(pending.some(x=>x.status==="today"))cls="due";
-   else if(pending.length)cls="future";
-   else cls="done";
-  }
-
-  if(date===today())cls+=" today";
-  if(date===selectedDate)cls+=" selected";
-
-  html+=`
-   <div class="day ${cls}" onclick="selectDay('${date}')">
-    <span class="num">${day}</span>
-    ${events.length?`<span class="dot">● ${events.length}</span>`:""}
-   </div>`;
- }
-
- $("calendarGrid").innerHTML=html;
- renderDayNotes();
-}
-
-function selectDay(date){
- selectedDate=date;
- renderCalendar();
-}
-
-function renderDayNotes(){
- $("selectedTitle").textContent="Catatan: "+fmt(selectedDate);
-
- const events=schedules().filter(x=>x.date===selectedDate);
-
- if(!events.length){
-  $("dayNotes").innerHTML="<p>Tidak ada jadwal pemupukan pada tanggal ini.</p>";
-  return;
- }
-
- $("dayNotes").innerHTML=events.map(x=>`
- <div class="event ${x.status==="late"?"late-event":x.status==="future"?"future-event":x.status==="done"?"done-event":""}">
- <h4>${safe(x.p.vegetable)} — ${safe(x.p.land)}</h4>
- <p>📅 Pemupukan ke-${x.i+1}</p>
- <p>🌱 Umur target: ${x.hst} HST</p>
- <p>🧪 Pupuk: ${safe(x.p.fertilizer)}</p>
- <p>⚖️ Dosis: ${safe(x.p.dose||"-")}</p>
- <p>📝 Catatan: ${safe(x.p.note||"Tidak ada catatan tambahan")}</p>
- ${badge(x.status)}
- ${!x.done?`
- <br><button class="primary" onclick="markDone('${x.p.id}',${x.i})">
- ✓ TANDAI SUDAH DIPUPUK
- </button>`:""}
- </div>
- `).join("");
-}
-
-function markDone(id,index){
- const p=plants.find(x=>x.id===id);
- if(!p)return;
-
- if(!p.done.includes(index)){
-  p.done.push(index);
-  save();
-  if(!$("calendar").classList.contains("hidden")){
-   renderCalendar();
-  }
-  alert("Pemupukan berhasil dicatat!");
- }
-}
-
 function renderHistory(){
- const rows=schedules().filter(x=>x.done);
-
- $("historyList").innerHTML=rows.length?
- rows.map(x=>`
- <div class="event done-event">
- <h4>${safe(x.p.vegetable)}</h4>
- <p>Lahan: ${safe(x.p.land)}</p>
- <p>Tanggal jadwal: ${fmt(x.date)}</p>
- <p>Pupuk: ${safe(x.p.fertilizer)}</p>
- <p>Target: ${x.hst} HST</p>
- ${badge("done")}
- </div>`).join("")
- :"<p>Belum ada riwayat pemupukan.</p>";
+  const rows=scheduleRows().filter(r=>r.done).sort((a,b)=>b.date.localeCompare(a.date));
+  $("historyList").innerHTML=rows.length?rows.map(r=>`<div class="item"><h3>${safe(r.p.vegetable)} — ${safe(r.p.land)}</h3><p>Tanggal jadwal: ${fmt(r.date)}</p><p>Pupuk: ${safe(r.p.fertilizer||"-")}</p><p>Target: ${r.hst} HST</p>${badge("done")}</div>`).join(""):`<div class="empty-note">Belum ada riwayat pemupukan.</div>`;
 }
-
-function render(){
- renderDashboard();
- renderPlants();
- if(!$("calendar").classList.contains("hidden"))renderCalendar();
- if(!$("history").classList.contains("hidden"))renderHistory();
+function renderCalendar(){
+  const y=viewMonth.getFullYear(),m=viewMonth.getMonth();
+  $("monthTitle").textContent=viewMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),offset=(first.getDay()+6)%7;
+  const rows=scheduleRows().filter(r=>r.date.slice(0,7)===`${y}-${String(m+1).padStart(2,"0")}`);
+  let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x=>`<div class="weekday">${x}</div>`).join("");
+  for(let i=0;i<offset;i++)html+='<div class="day empty"></div>';
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const rs=rows.filter(r=>r.date===iso), cls=rs.length?status(rs[0]):"";
+    html+=`<div class="day ${cls} ${iso===todayISO()?"today":""}" onclick="showDay('${iso}')"><strong>${d}</strong>${rs.length?`<small>${rs.length} jadwal</small>`:""}</div>`;
+  }
+  $("calendarGrid").innerHTML=html;
+  $("dayDetails").innerHTML='<div class="empty-note">Ketuk tanggal pada kalender untuk melihat jadwal.</div>';
 }
-
-render();
+function showDay(iso){
+  const rows=scheduleRows().filter(r=>r.date===iso);
+  $("dayDetails").innerHTML=`<h3>${fmt(iso)}</h3>`+(rows.length?rows.map(r=>`<div class="item"><h3>${safe(r.p.vegetable)} — ${safe(r.p.land)}</h3><p>Target ${r.hst} HST | Pupuk: ${safe(r.p.fertilizer||"-")}</p>${badge(status(r))}${!r.done?`<br><button class="action secondary" onclick="markDone('${r.id}')">Tandai Selesai</button>`:""}</div>`).join(""):'<div class="empty-note">Tidak ada jadwal pada tanggal ini.</div>');
+}
+function changeMonth(n){viewMonth.setMonth(viewMonth.getMonth()+n);renderCalendar();}
+function renderAll(){renderDashboard();renderPlants();renderCalendar();renderHistory();}
+function resetForm(){$("plantForm").reset();$("editId").value="";$("start").value=7;$("interval").value=7;$("count").value=4;$("formTitle").textContent="🌿 Input Tanaman";}
+$("plantForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("editId").value;
+  const old=plants.find(p=>String(p.id)===id);
+  const p={id:old?old.id:Date.now(),vegetable:$("vegetable").value,land:$("land").value.trim(),date:$("date").value,start:Number($("start").value),interval:Number($("interval").value),count:Number($("count").value),fertilizer:$("fertilizer").value.trim(),dose:$("dose").value.trim(),note:$("note").value.trim(),done:old&&Array.isArray(old.done)?old.done:[]};
+  if(old)plants=plants.map(x=>String(x.id)===id?p:x);else plants.push(p);
+  save();resetForm();showPage("plants");alert("Data tanaman berhasil disimpan.");
+});
+function editPlant(id){
+  const p=plants.find(x=>String(x.id)===String(id));if(!p)return;
+  $("editId").value=p.id;$("vegetable").value=p.vegetable;$("land").value=p.land;$("date").value=p.date;
+  $("start").value=p.start;$("interval").value=p.interval;$("count").value=p.count;
+  $("fertilizer").value=p.fertilizer||"";$("dose").value=p.dose||"";$("note").value=p.note||"";
+  $("formTitle").textContent="✏️ Edit Tanaman";showPage("form");
+}
+function deletePlant(id){if(!confirm("Hapus data tanaman ini?"))return;plants=plants.filter(p=>String(p.id)!==String(id));save();renderAll();}
+function markDone(id){
+  const [plantId,indexText]=id.split("_"),index=Number(indexText);
+  const p=plants.find(x=>String(x.id)===plantId);if(!p)return;
+  if(!Array.isArray(p.done))p.done=[];
+  const hst=(Number(p.start)||7)+index*(Number(p.interval)||7);
+  if(!p.done.includes(index)&&!p.done.includes(hst)&&!p.done.includes(String(index))&&!p.done.includes(String(hst)))p.done.push(index);
+  save();renderAll();
+}
+renderAll();
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("Service worker:",err)));
+}
 </script>
 </body>
 </html>
