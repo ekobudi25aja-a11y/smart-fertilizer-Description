@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMART FERTILIZER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5f2;color:#26352b}
+header{background:#176b3a;color:white;padding:18px}
+header h2{margin:0}
+header small{opacity:.8}
+.container{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;overflow-x:auto;background:white;padding:10px;border-radius:10px}
+nav button{white-space:nowrap;background:#edf3ee;color:#245a37}
+nav button.active{background:#176b3a;color:white}
+button{border:0;border-radius:7px;padding:10px;cursor:pointer;font-weight:bold}
+.panel{background:white;border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #0001}
+.hidden{display:none!important}
+h3{color:#176b3a;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f0f6f1;padding:14px;border-radius:9px}
+.stat small{color:#65766a}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+label{display:block;font-size:13px;font-weight:bold;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;margin-top:5px;border:1px solid #ccd7ce;border-radius:7px;font-size:14px}
+textarea{min-height:65px}
+.primary{background:#176b3a;color:white;margin-top:14px}
+.secondary{background:#e7f2e9;color:#176b3a}
+.danger{background:#ffe5e5;color:#b21e1e}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calendar-head button{background:#eaf2eb;color:#176b3a}
+.month-title{font-weight:bold;text-align:center}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:15px}
+.weekday{text-align:center;font-size:11px;font-weight:bold;color:#68776b;padding:7px 0}
+.day{min-height:57px;background:#f1f3f1;border-radius:7px;padding:5px 2px;text-align:center;border:2px solid transparent;cursor:pointer}
+.day.empty{background:transparent;cursor:default}
+.day .num{font-size:13px;font-weight:bold}
+.day .dot{font-size:10px;display:block;margin-top:5px}
+.day.selected{border-color:#176b3a}
+.day.today{outline:2px solid #176b3a}
+.day.future{background:#dcecff;color:#215d9a}
+.day.due{background:#d9f3df;color:#176b3a}
+.day.late{background:#ffe0e0;color:#bd2222}
+.day.done{background:#e8e8e8;color:#666}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:11px}
+.legend span{display:flex;align-items:center;gap:5px}
+.square{width:10px;height:10px;border-radius:3px}
+.event{border-left:4px solid #176b3a;background:#f4f8f4;padding:12px;margin-top:10px;border-radius:6px}
+.event.late-event{border-color:#d52c2c}
+.event.future-event{border-color:#2873bf}
+.event.done-event{border-color:#999;opacity:.8}
+.event h4{margin:0 0 8px}
+.event p{font-size:13px;margin:5px 0}
+.badge{font-size:11px;padding:5px 8px;border-radius:20px;display:inline-block}
+.badge.green{background:#d9f3df;color:#176b3a}
+.badge.red{background:#ffe0e0;color:#bd2222}
+.badge.blue{background:#dcecff;color:#215d9a}
+.badge.gray{background:#e8e8e8;color:#555}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+th{background:#edf5ee;color:#176b3a}
+footer{text-align:center;padding:20px;color:#888;font-size:11px}
+@media(max-width:600px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:1fr}
+ .day{min-height:49px}
+ .container{padding:9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌱 SMART FERTILIZER</h2>
+<small>Sistem Manajemen Pemupukan Sayuran</small>
+</header>
+
+<div class="container">
+
+<nav id="menu">
+<button class="active" data-page="dashboard">Dashboard</button>
+<button data-page="input">+ Input Tanaman</button>
+<button data-page="plants">Data Tanaman</button>
+<button data-page="calendar">Kalender</button>
+<button data-page="history">Riwayat</button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="panel page">
+<h3>📊 Dashboard</h3>
+<div class="cards">
+<div class="stat"><small>Total Tanaman</small><strong id="total">0</strong></div>
+<div class="stat"><small>Jadwal Hari Ini</small><strong id="todayCount">0</strong></div>
+<div class="stat"><small>Akan Datang</small><strong id="futureCount">0</strong></div>
+<div class="stat"><small>Terlambat</small><strong id="lateCount">0</strong></div>
+</div>
+
+<h3 style="margin-top:22px">🔔 Jadwal Pemupukan Terdekat</h3>
+<div id="upcoming"></div>
+
+<button class="primary" onclick="showPage('calendar')">
+Lihat Kalender Pemupukan
+</button>
+</section>
+
+<!-- INPUT TANAMAN -->
+<section id="input" class="panel page hidden">
+<h3>➕ Input Data Tanaman</h3>
+<form id="plantForm">
+
+<label>Jenis Sayuran</label>
+<select id="vegetable" required>
+<option value="">Pilih Sayuran</option>
+<optgroup label="Sayuran Daun">
+<option>Sawi Caisim</option><option>Sawi Putih</option>
+<option>Pakcoy</option><option>Kangkung</option>
+<option>Bayam Hijau</option><option>Bayam Merah</option>
+<option>Selada</option><option>Kale</option>
+<option>Seledri</option><option>Kubis</option>
+<option>Kembang Kol</option><option>Brokoli</option>
+</optgroup>
+<optgroup label="Sayuran Buah">
+<option>Cabai Rawit</option><option>Cabai Merah Besar</option>
+<option>Tomat</option><option>Terong</option>
+<option>Mentimun</option><option>Pare</option>
+<option>Labu Siam</option><option>Labu Kuning</option>
+<option>Oyong</option><option>Buncis</option>
+<option>Kacang Panjang</option>
+</optgroup>
+<optgroup label="Sayuran Umbi">
+<option>Wortel</option><option>Lobak</option>
+<option>Kentang</option><option>Ubi Jalar</option>
+<option>Bawang Merah</option><option>Bawang Putih</option>
+</optgroup>
+<optgroup label="Sayuran Polong">
+<option>Kacang Tanah</option><option>Kacang Kapri</option>
+<option>Kacang Polong</option><option>Edamame</option>
+</optgroup>
+</select>
+
+<label>Nama Lahan / Bedengan</label>
+<input id="land" placeholder="Contoh: Bedengan 01" required>
+
+<label>Tanggal Tanam</label>
+<input type="date" id="plantDate" required>
+
+<label>Umur Mulai Pemupukan (HST)</label>
+<input type="number" id="start" value="7" min="0" required>
+
+<label>Interval Pemupukan (Hari)</label>
+<input type="number" id="interval" value="7" min="1" required>
+
+<label>Jumlah Pemupukan</label>
+<input type="number" id="count" value="4" min="1" max="30" required>
+
+<label>Jenis Pupuk</label>
+<input id="fertilizer" placeholder="Contoh: NPK 16-16-16" required>
+
+<label>Dosis Pupuk</label>
+<input id="dose" placeholder="Contoh: 5 gram/tanaman">
+
+<label>Catatan Pemupukan</label>
+<textarea id="note" placeholder="Contoh: Pemupukan dilakukan setelah penyiraman"></textarea>
+
+<button class="primary" type="submit">💾 SIMPAN DATA</button>
+<button class="secondary" type="reset">RESET FORM</button>
+</form>
+</section>
+
+<!-- DATA TANAMAN -->
+<section id="plants" class="panel page hidden">
+<h3>🌿 Data Tanaman</h3>
+<div id="plantList"></div>
+</section>
+
+<!-- KALENDER -->
+<section id="calendar" class="panel page hidden">
+<h3>📅 Kalender Pemupukan</h3>
+
+<div class="calendar-head">
+<button onclick="changeMonth(-1)">❮</button>
+<div class="month-title" id="monthTitle"></div>
+<button onclick="changeMonth(1)">❯</button>
+</div>
+
+<div class="calendar" id="calendarGrid"></div>
+
+<div class="legend">
+<span><i class="square" style="background:#d9f3df"></i> Jadwal hari ini</span>
+<span><i class="square" style="background:#dcecff"></i> Akan datang</span>
+<span><i class="square" style="background:#ffe0e0"></i> Terlambat</span>
+<span><i class="square" style="background:#e8e8e8"></i> Selesai</span>
+</div>
+
+<div class="panel" style="box-shadow:none;background:#f6f8f6">
+<h3 id="selectedTitle">Catatan Tanggal</h3>
+<div id="dayNotes">
+Pilih tanggal kalender untuk melihat catatan pemupukan.
+</div>
+</div>
+</section>
+
+<!-- RIWAYAT -->
+<section id="history" class="panel page hidden">
+<h3>📋 Riwayat Pemupukan</h3>
+<div id="historyList"></div>
+</section>
+
+</div>
+
+<footer>SMART FERTILIZER © 2026</footer>
+
+<script>
+const KEY="SMART_FERTILIZER_V2";
+let plants=JSON.parse(localStorage.getItem(KEY)||"[]");
+
+let viewDate=new Date();
+let selectedDate=toISO(new Date());
+
+const $=id=>document.getElementById(id);
+
+function toISO(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function today(){
+ return toISO(new Date());
+}
+
+function parseDate(s){
+ const [y,m,d]=s.split("-").map(Number);
+ return new Date(y,m-1,d);
+}
+
+function addDays(s,n){
+ const d=parseDate(s);
+ d.setDate(d.getDate()+n);
+ return toISO(d);
+}
+
+function age(s){
+ return Math.max(0,Math.floor(
+  (parseDate(today())-parseDate(s))/86400000
+ ));
+}
+
+function fmt(s){
+ return parseDate(s).toLocaleDateString("id-ID",{
+  day:"2-digit",month:"long",year:"numeric"
+ });
+}
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(plants));
+ render();
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+
+ document.querySelectorAll("#menu button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+
+ if(id==="calendar")renderCalendar();
+ if(id==="history")renderHistory();
+}
+
+$("menu").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-page]");
+ if(b)showPage(b.dataset.page);
+});
+
+$("plantForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const p={
+  id:Date.now().toString(),
+  vegetable:$("vegetable").value,
+  land:$("land").value.trim(),
+  date:$("plantDate").value,
+  start:Number($("start").value),
+  interval:Number($("interval").value),
+  count:Number($("count").value),
+  fertilizer:$("fertilizer").value.trim(),
+  dose:$("dose").value.trim(),
+  note:$("note").value.trim(),
+  done:[]
+ };
+
+ if(!p.date||p.interval<1||p.count<1){
+  alert("Periksa kembali data input.");
+  return;
+ }
+
+ plants.push(p);
+ save();
+ e.target.reset();
+ $("start").value=7;
+ $("interval").value=7;
+ $("count").value=4;
+ alert("Data tanaman berhasil disimpan!");
+ showPage("plants");
+});
+
+function schedules(){
+ let list=[];
+
+ plants.forEach(p=>{
+  for(let i=0;i<p.count;i++){
+   const hst=p.start+i*p.interval;
+   const date=addDays(p.date,hst);
+   const done=p.done.includes(i);
+
+   let status="future";
+   if(done)status="done";
+   else if(date===today())status="today";
+   else if(date<today())status="late";
+
+   list.push({p,i,hst,date,done,status});
+  }
+ });
+
+ return list.sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function statusLabel(s){
+ return {
+  today:"Waktunya Pemupukan",
+  future:"Akan Datang",
+  late:"Terlambat",
+  done:"Selesai"
+ }[s];
+}
+
+function badge(s){
+ const c={today:"green",future:"blue",late:"red",done:"gray"}[s];
+ return `<span class="badge ${c}">${statusLabel(s)}</span>`;
+}
+
+function renderDashboard(){
+ const all=schedules();
+
+ $("total").textContent=plants.length;
+ $("todayCount").textContent=all.filter(x=>x.status==="today").length;
+ $("futureCount").textContent=all.filter(x=>x.status==="future").length;
+ $("lateCount").textContent=all.filter(x=>x.status==="late").length;
+
+ const upcoming=all.filter(x=>!x.done).slice(0,6);
+
+ $("upcoming").innerHTML=upcoming.length?
+ upcoming.map(x=>`
+ <div class="event ${x.status==="late"?"late-event":x.status==="future"?"future-event":""}">
+ <h4>${safe(x.p.vegetable)} — ${safe(x.p.land)}</h4>
+ <p>${fmt(x.date)} | Target ${x.hst} HST</p>
+ <p>${safe(x.p.fertilizer)} | ${safe(x.p.dose||"-")}</p>
+ ${badge(x.status)}
+ </div>`).join(""):"<p>Belum ada jadwal pemupukan.</p>";
+}
+
+function renderPlants(){
+ $("plantList").innerHTML=plants.length?
+ plants.map(p=>`
+ <div class="event">
+ <h4>${safe(p.vegetable)}</h4>
+ <p>Lahan: ${safe(p.land)}</p>
+ <p>Tanggal tanam: ${fmt(p.date)}</p>
+ <p>Umur sekarang: <b>${age(p.date)} HST</b></p>
+ <p>Interval: ${p.interval} hari</p>
+ <p>Pupuk: ${safe(p.fertilizer)} — ${safe(p.dose||"-")}</p>
+ <p>Catatan: ${safe(p.note||"-")}</p>
+ <button class="danger" onclick="deletePlant('${p.id}')">Hapus</button>
+ </div>`).join("")
+ :"<p>Belum ada tanaman. Silakan input data terlebih dahulu.</p>";
+}
+
+function deletePlant(id){
+ if(confirm("Hapus data tanaman ini beserta jadwalnya?")){
+  plants=plants.filter(p=>p.id!==id);
+  save();
+ }
+}
+
+function changeMonth(n){
+ viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+n,1);
+ renderCalendar();
+}
+
+function renderCalendar(){
+ const year=viewDate.getFullYear();
+ const month=viewDate.getMonth();
+ const first=new Date(year,month,1);
+ const last=new Date(year,month+1,0);
+ const offset=(first.getDay()+6)%7;
+
+ $("monthTitle").textContent=first.toLocaleDateString("id-ID",{
+  month:"long",year:"numeric"
+ });
+
+ const all=schedules();
+ let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"]
+ .map(d=>`<div class="weekday">${d}</div>`).join("");
+
+ for(let i=0;i<offset;i++){
+  html+='<div class="day empty"></div>';
+ }
+
+ for(let day=1;day<=last.getDate();day++){
+  const date=toISO(new Date(year,month,day));
+  const events=all.filter(x=>x.date===date);
+  let cls="";
+
+  if(events.length){
+   const pending=events.filter(x=>!x.done);
+   if(pending.some(x=>x.status==="late"))cls="late";
+   else if(pending.some(x=>x.status==="today"))cls="due";
+   else if(pending.length)cls="future";
+   else cls="done";
+  }
+
+  if(date===today())cls+=" today";
+  if(date===selectedDate)cls+=" selected";
+
+  html+=`
+   <div class="day ${cls}" onclick="selectDay('${date}')">
+    <span class="num">${day}</span>
+    ${events.length?`<span class="dot">● ${events.length}</span>`:""}
+   </div>`;
+ }
+
+ $("calendarGrid").innerHTML=html;
+ renderDayNotes();
+}
+
+function selectDay(date){
+ selectedDate=date;
+ renderCalendar();
+}
+
+function renderDayNotes(){
+ $("selectedTitle").textContent="Catatan: "+fmt(selectedDate);
+
+ const events=schedules().filter(x=>x.date===selectedDate);
+
+ if(!events.length){
+  $("dayNotes").innerHTML="<p>Tidak ada jadwal pemupukan pada tanggal ini.</p>";
+  return;
+ }
+
+ $("dayNotes").innerHTML=events.map(x=>`
+ <div class="event ${x.status==="late"?"late-event":x.status==="future"?"future-event":x.status==="done"?"done-event":""}">
+ <h4>${safe(x.p.vegetable)} — ${safe(x.p.land)}</h4>
+ <p>📅 Pemupukan ke-${x.i+1}</p>
+ <p>🌱 Umur target: ${x.hst} HST</p>
+ <p>🧪 Pupuk: ${safe(x.p.fertilizer)}</p>
+ <p>⚖️ Dosis: ${safe(x.p.dose||"-")}</p>
+ <p>📝 Catatan: ${safe(x.p.note||"Tidak ada catatan tambahan")}</p>
+ ${badge(x.status)}
+ ${!x.done?`
+ <br><button class="primary" onclick="markDone('${x.p.id}',${x.i})">
+ ✓ TANDAI SUDAH DIPUPUK
+ </button>`:""}
+ </div>
+ `).join("");
+}
+
+function markDone(id,index){
+ const p=plants.find(x=>x.id===id);
+ if(!p)return;
+
+ if(!p.done.includes(index)){
+  p.done.push(index);
+  save();
+  if(!$("calendar").classList.contains("hidden")){
+   renderCalendar();
+  }
+  alert("Pemupukan berhasil dicatat!");
+ }
+}
+
+function renderHistory(){
+ const rows=schedules().filter(x=>x.done);
+
+ $("historyList").innerHTML=rows.length?
+ rows.map(x=>`
+ <div class="event done-event">
+ <h4>${safe(x.p.vegetable)}</h4>
+ <p>Lahan: ${safe(x.p.land)}</p>
+ <p>Tanggal jadwal: ${fmt(x.date)}</p>
+ <p>Pupuk: ${safe(x.p.fertilizer)}</p>
+ <p>Target: ${x.hst} HST</p>
+ ${badge("done")}
+ </div>`).join("")
+ :"<p>Belum ada riwayat pemupukan.</p>";
+}
+
+function render(){
+ renderDashboard();
+ renderPlants();
+ if(!$("calendar").classList.contains("hidden"))renderCalendar();
+ if(!$("history").classList.contains("hidden"))renderHistory();
+}
+
+render();
+</script>
+</body>
+</html>
